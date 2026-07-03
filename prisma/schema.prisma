@@ -1,0 +1,68 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Singleton row (id = 1) holding site-wide contact details and links.
+model SiteSettings {
+  id             Int      @id @default(1)
+  businessName   String   @default("Magic Hand")
+  tagline        String   @default("Cleaning services")
+  phone          String   @default("+15550147622")
+  phoneDisplay   String   @default("+1 (555) 014-7622")
+  whatsappNumber String   @default("15550147622")
+  whatsappText   String   @default("Hello Magic Hand, I would like a cleaning quote.")
+  email          String   @default("hello@magichand.cleaning")
+  hours          String   @default("Mon-Sat, 7:00 AM-7:00 PM")
+  serviceArea    String   @default("Residential and commercial routes")
+  updatedAt      DateTime @updatedAt
+}
+
+/// Editable content keyed per section. Text, button labels, link targets,
+/// and image URLs are all stored as entries so the admin UI stays generic.
+model ContentEntry {
+  key       String   @id
+  /// "text" | "longtext" | "link" | "image"
+  kind      String   @default("text")
+  /// Human-readable label shown in the admin UI.
+  label     String
+  /// Section grouping for the admin UI (e.g. "hero", "services").
+  section   String
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+model Review {
+  id        String        @id @default(cuid())
+  name      String
+  role      String        @default("")
+  rating    Int
+  quote     String
+  status    ReviewStatus  @default(PENDING)
+  createdAt DateTime      @default(now())
+  invite    ReviewInvite?
+}
+
+/// One-time invite links sent to customers after a job.
+model ReviewInvite {
+  token     String    @id @default(cuid())
+  /// Optional note so the admin remembers who this was sent to.
+  customer  String    @default("")
+  createdAt DateTime  @default(now())
+  usedAt    DateTime?
+  review    Review?   @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+  reviewId  String?   @unique
+}
