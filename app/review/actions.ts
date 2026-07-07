@@ -1,12 +1,15 @@
 'use server';
 
 import { z } from 'zod';
+import { getContent } from '@/lib/content';
+import { toLocale } from '@/lib/locales';
 import { prisma } from '@/lib/db';
 
 export type SubmitState = { ok: boolean; message: string } | null;
 
 const reviewSchema = z.object({
   token: z.string().min(1),
+  locale: z.string().optional(),
   name: z.string().trim().min(1, 'Please enter your name').max(80),
   role: z.string().trim().max(120),
   rating: z.coerce.number().int().min(1, 'Please pick a star rating').max(5),
@@ -27,6 +30,7 @@ export async function submitReview(
   }
 
   const { token, name, role, rating, quote } = parsed.data;
+  const locale = toLocale(parsed.data.locale ?? null);
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -60,7 +64,6 @@ export async function submitReview(
 
   return {
     ok: true,
-    message:
-      'Thank you! Your review was submitted and will appear once approved.',
+    message: (await getContent(locale))['reviewForm.successMessage'],
   };
 }

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import {
   ArrowRight,
   CalendarCheck,
@@ -7,16 +8,37 @@ import {
   Star,
   Users,
 } from 'lucide-react';
-import { buildWhatsAppUrl, getContent, getSettings } from '@/lib/content';
+import {
+  buildWhatsAppUrl,
+  getAverageRating,
+  getContent,
+  getSettings,
+} from '@/lib/content';
+import type { Locale } from '@/lib/locales';
+import { defaultLocale, locales, rootLocalePath } from '@/lib/locales';
 import { Header } from './Header';
 
-export async function Hero() {
-  const [settings, content] = await Promise.all([getSettings(), getContent()]);
+export async function Hero({ locale = defaultLocale }: { locale?: Locale }) {
+  const [settings, content] = await Promise.all([
+    getSettings(),
+    getContent(locale),
+  ]);
+
+  const ratingValue = content['hero.ratingValue'];
+  const rating =
+    ratingValue === 'auto' ? await getAverageRating() : ratingValue;
+  const ratingCaption = `${rating} ${content['hero.ratingCaption']}`;
+
+  const backgroundVars = {
+    '--hero-bg-image': `url(${content['hero.backgroundImage']})`,
+    '--hero-photo-image': `url(${content['hero.photoImage']})`,
+  } as CSSProperties;
 
   return (
     <section
       className="hero-bg relative min-h-svh px-[clamp(18px,4vw,56px)] pt-5.5 pb-11.5 max-[640px]:min-h-0 max-[640px]:p-3.5 max-[640px]:pb-11.5"
       id="home"
+      style={backgroundVars}
     >
       <Header
         businessName={settings.businessName}
@@ -24,6 +46,20 @@ export async function Hero() {
         whatsappUrl={buildWhatsAppUrl(settings)}
         phone={settings.phone}
         phoneDisplay={settings.phoneDisplay}
+        nav={[
+          { href: '#services', label: content['header.navServices'] },
+          { href: '#partners', label: content['header.navClients'] },
+          { href: '#reviews', label: content['header.navReviews'] },
+          { href: '#standards', label: content['header.navStandards'] },
+          { href: '#contact', label: content['header.navContact'] },
+        ]}
+        whatsappCta={content['header.whatsappCta']}
+        callCta={content['header.callCta']}
+        locale={locale}
+        languageLinks={locales.map((code) => ({
+          locale: code,
+          href: rootLocalePath(code),
+        }))}
       />
 
       <div className="relative z-1 mx-auto grid max-w-295 grid-cols-[minmax(0,1fr)_minmax(340px,0.86fr)] items-center gap-[clamp(32px,7vw,74px)] pt-[clamp(42px,7vw,74px)] max-[960px]:grid-cols-1 max-[640px]:pt-8.5">
@@ -66,7 +102,7 @@ export async function Hero() {
               <Star size={17} fill="currentColor" />
               <Star size={17} fill="currentColor" />
             </span>
-            <span>{content['hero.ratingCaption']}</span>
+            <span>{ratingCaption}</span>
           </div>
         </div>
 
@@ -77,7 +113,7 @@ export async function Hero() {
           <div className="hero-photo" />
           <div className="absolute left-4.5 top-23 z-3 flex items-center gap-2 rounded-full border border-white/90 bg-white/88 px-4 py-3 font-[950] text-green-deep shadow-float backdrop-blur-[18px] max-[640px]:left-3 max-[640px]:top-18">
             <Users size={20} aria-hidden="true" />
-            Magic Hand team on site
+            {content['hero.cardTeam']}
           </div>
           <div className="absolute bottom-11.5 left-0 z-2 flex max-w-75 items-center gap-3.75 rounded-[26px] border border-white/90 bg-white/88 p-4.5 shadow-float backdrop-blur-[18px] max-[640px]:bottom-3.5 max-[640px]:left-3 max-[640px]:right-3 max-[640px]:max-w-none">
             <div>
@@ -87,16 +123,16 @@ export async function Hero() {
             </div>
             <div>
               <strong className="block font-display text-base">
-                Today&apos;s route
+                {content['hero.cardRouteTitle']}
               </strong>
               <p className="mt-1 text-[0.88rem] leading-[1.45] text-ink-soft">
-                7 crews active across homes, offices, and shared spaces.
+                {content['hero.cardRouteText']}
               </p>
             </div>
           </div>
           <div className="absolute right-1 top-14.5 z-3 flex items-center gap-2 rounded-full border border-white/90 bg-white/88 px-3.75 py-3 font-[950] text-blue-deep shadow-float backdrop-blur-[18px] max-[640px]:right-3 max-[640px]:top-4">
             <ShieldCheck size={22} aria-hidden="true" />
-            Insured crews
+            {content['hero.cardInsured']}
           </div>
         </div>
       </div>

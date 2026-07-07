@@ -5,14 +5,6 @@ import { Mail, Send } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
 import Link from 'next/link';
 
-const initialForm = {
-  name: '',
-  phone: '',
-  email: '',
-  service: 'Residential Reset',
-  message: '',
-};
-
 const fieldClasses =
   'min-h-[50px] w-full rounded-2xl border border-line bg-[#f4fbf7] px-[14px] py-3 font-[750] text-[#142422] outline-none focus:border-[rgba(56,189,59,0.72)] focus:shadow-[0_0_0_4px_rgba(56,189,59,0.14)]';
 
@@ -22,34 +14,52 @@ export function ContactForm({
   whatsappNumber,
   emailAddress,
   businessName,
+  labels,
 }: {
   whatsappNumber: string;
   emailAddress: string;
   businessName: string;
+  /** All `contactForm.*` content entries. */
+  labels: Record<string, string>;
 }) {
-  const [form, setForm] = useState(initialForm);
+  const t = (key: string) => labels[`contactForm.${key}`] ?? '';
+
+  const services = t('serviceOptions')
+    .split('\n')
+    .map((option) => option.trim())
+    .filter(Boolean);
+
+  const [form, setForm] = useState(() => ({
+    name: '',
+    phone: '',
+    email: '',
+    service: services[0] ?? '',
+    message: '',
+  }));
   const [submitted, setSubmitted] = useState(false);
 
+  const empty = t('msgEmpty');
   const inquiryMessage = useMemo(() => {
     return [
-      `Hello ${businessName}, I would like a cleaning quote.`,
-      `Name: ${form.name || 'Not provided'}`,
-      `Phone: ${form.phone || 'Not provided'}`,
-      `Email: ${form.email || 'Not provided'}`,
-      `Service: ${form.service}`,
-      `Details: ${form.message || 'Not provided'}`,
+      t('msgIntro').replaceAll('{business}', businessName),
+      `${t('msgName')}: ${form.name || empty}`,
+      `${t('msgPhone')}: ${form.phone || empty}`,
+      `${t('msgEmail')}: ${form.email || empty}`,
+      `${t('msgService')}: ${form.service}`,
+      `${t('msgDetails')}: ${form.message || empty}`,
     ].join('\n');
-  }, [form, businessName]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `t` reads the stable labels prop
+  }, [form, businessName, labels]);
 
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
     inquiryMessage,
   )}`;
 
   const mailtoUrl = `mailto:${emailAddress}?subject=${encodeURIComponent(
-    `${businessName} cleaning inquiry`,
+    t('emailSubject').replaceAll('{business}', businessName),
   )}&body=${encodeURIComponent(inquiryMessage)}`;
 
-  function updateField(field: keyof typeof initialForm, value: string) {
+  function updateField(field: keyof typeof form, value: string) {
     setSubmitted(false);
     setForm((current) => ({ ...current, [field]: value }));
   }
@@ -71,77 +81,75 @@ export function ContactForm({
         </span>
         <div>
           <strong className="block font-display text-[1.22rem]">
-            Send an inquiry
+            {t('title')}
           </strong>
           <p className="mt-1 text-[0.93rem] leading-[1.45] text-ink-soft">
-            We will reply with availability and a clear estimate.
+            {t('subtitle')}
           </p>
         </div>
       </div>
 
       <label className={labelClasses}>
-        Full name
+        {t('nameLabel')}
         <input
           required
           type="text"
           autoComplete="name"
           value={form.name}
           onChange={(event) => updateField('name', event.target.value)}
-          placeholder="Your name"
+          placeholder={t('namePlaceholder')}
           className={fieldClasses}
         />
       </label>
 
       <div className="grid grid-cols-2 gap-3 max-[640px]:grid-cols-1">
         <label className={labelClasses}>
-          Phone
+          {t('phoneLabel')}
           <input
             required
             type="tel"
             autoComplete="tel"
             value={form.phone}
             onChange={(event) => updateField('phone', event.target.value)}
-            placeholder="Your phone"
+            placeholder={t('phonePlaceholder')}
             className={fieldClasses}
           />
         </label>
 
         <label className={labelClasses}>
-          Email
+          {t('emailLabel')}
           <input
             type="email"
             autoComplete="email"
             value={form.email}
             onChange={(event) => updateField('email', event.target.value)}
-            placeholder="you@email.com"
+            placeholder={t('emailPlaceholder')}
             className={fieldClasses}
           />
         </label>
       </div>
 
       <label className={labelClasses}>
-        Service needed
+        {t('serviceLabel')}
         <select
           value={form.service}
           onChange={(event) => updateField('service', event.target.value)}
           className={fieldClasses}
         >
-          <option>Residential Reset</option>
-          <option>Office Care</option>
-          <option>Deep Sanitizing</option>
-          <option>Eco Programs</option>
-          <option>Commercial partnership</option>
+          {services.map((service) => (
+            <option key={service}>{service}</option>
+          ))}
         </select>
       </label>
 
       <label className={labelClasses}>
-        Cleaning details
+        {t('detailsLabel')}
         <textarea
           required
           rows={4}
           value={form.message}
           onChange={(event) => updateField('message', event.target.value)}
-          placeholder="Tell us the property type, location, rooms, preferred day, and anything important."
+          placeholder={t('detailsPlaceholder')}
           className={`${fieldClasses} min-h-29 resize-y`}
         />
       </label>
@@ -152,14 +160,14 @@ export function ContactForm({
           className="inline-flex min-h-13 cursor-pointer items-center justify-center gap-2.25 rounded-full border-0 bg-linear-to-br from-green to-green-deep font-[950] text-white transition duration-180 hover:-translate-y-0.5"
         >
           <WhatsAppIcon size={19} aria-hidden="true" />
-          Send via WhatsApp
+          {t('whatsappButton')}
         </button>
         <Link
           href={mailtoUrl}
           className="inline-flex min-h-13 items-center justify-center gap-2.25 rounded-full bg-[#eaf7ff] font-[950] text-blue-deep transition duration-180 hover:-translate-y-0.5"
         >
           <Mail size={19} aria-hidden="true" />
-          Email instead
+          {t('emailButton')}
         </Link>
       </div>
 
@@ -168,7 +176,7 @@ export function ContactForm({
           className="m-0 rounded-2xl border border-[rgba(56,189,59,0.24)] bg-[#eef9f1] px-3.5 py-3 text-[0.9rem] font-[850] text-green-deep"
           role="status"
         >
-          WhatsApp opened with your inquiry details ready to send.
+          {t('successMessage')}
         </p>
       )}
     </form>

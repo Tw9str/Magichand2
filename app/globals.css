@@ -92,7 +92,7 @@
       rgba(255, 255, 255, 0.91),
       rgba(255, 255, 255, 0.14)
     ),
-    url('https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1800&q=84');
+    var(--hero-bg-image);
   background-position: center;
   background-size: cover;
   content: '';
@@ -104,7 +104,7 @@
 .hero-photo {
   background:
     linear-gradient(180deg, rgba(12, 23, 21, 0.02), rgba(12, 23, 21, 0.5)),
-    url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1100&q=86');
+    var(--hero-photo-image);
   background-position: center;
   background-size: cover;
   border: 12px solid rgba(255, 255, 255, 0.82);
@@ -129,7 +129,7 @@
   aspect-ratio: 0.82;
   background:
     linear-gradient(180deg, rgba(15, 26, 24, 0), rgba(15, 26, 24, 0.42)),
-    url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=84');
+    var(--standards-image);
   background-position: center;
   background-size: cover;
   border-radius: 36px;
@@ -152,7 +152,7 @@
 .contact-bg {
   background:
     linear-gradient(135deg, rgba(20, 124, 57, 0.92), rgba(37, 111, 171, 0.9)),
-    url('https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1400&q=82');
+    var(--contact-bg-image);
   background-position: center;
   background-size: cover;
 }

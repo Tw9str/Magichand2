@@ -20,6 +20,9 @@ const statusStyles: Record<Review['status'], string> = {
 const actionButtonClasses =
   'cursor-pointer rounded-full border border-line bg-white px-3.5 py-1.5 text-[0.85rem] font-black text-[#25433e] transition-colors hover:bg-surface-strong';
 
+const publishButtonClasses =
+  'cursor-pointer rounded-full border-0 bg-linear-to-br from-green to-green-deep px-4 py-1.5 text-[0.85rem] font-black text-white transition duration-160 hover:-translate-y-px hover:shadow-[0_8px_20px_rgba(20,124,57,0.28)]';
+
 export function ReviewCard({ review }: { review: Review }) {
   return (
     <article className="grid gap-3 rounded-3xl border border-white/90 bg-white/92 p-5 shadow-card">
@@ -64,7 +67,7 @@ export function ReviewCard({ review }: { review: Review }) {
           <form action={setReviewStatus}>
             <input type="hidden" name="id" value={review.id} />
             <input type="hidden" name="status" value="PUBLISHED" />
-            <button type="submit" className={actionButtonClasses}>
+            <button type="submit" className={publishButtonClasses}>
               Publish
             </button>
           </form>

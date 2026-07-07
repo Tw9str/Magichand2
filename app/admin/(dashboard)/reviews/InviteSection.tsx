@@ -1,10 +1,12 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { Check, Copy, Link2 } from 'lucide-react';
 import { createInvite, deleteInvite } from '../../actions';
 import {
   SubmitButton,
   StatusMessage,
+  cardClasses,
   inputClasses,
   labelClasses,
 } from '../../form-controls';
@@ -29,8 +31,13 @@ function CopyLinkButton({ token }: { token: string }) {
     <button
       type="button"
       onClick={copy}
-      className="cursor-pointer rounded-full border border-line bg-white px-3.5 py-1.5 text-[0.85rem] font-black text-[#25433e] transition-colors hover:bg-surface-strong"
+      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-[0.85rem] font-black text-[#25433e] transition-colors hover:bg-surface-strong"
     >
+      {copied ? (
+        <Check size={14} aria-hidden="true" className="text-green-deep" />
+      ) : (
+        <Copy size={14} aria-hidden="true" />
+      )}
       {copied ? 'Copied!' : 'Copy link'}
     </button>
   );
@@ -40,8 +47,13 @@ export function InviteSection({ invites }: { invites: Invite[] }) {
   const [state, formAction, pending] = useActionState(createInvite, null);
 
   return (
-    <section className="grid max-w-160 gap-4 rounded-3xl border border-white/90 bg-white/92 p-6 shadow-card">
-      <h2 className="font-display text-[1.25rem]">Invite a customer</h2>
+    <section className={`${cardClasses} grid gap-4`}>
+      <div>
+        <h2 className="font-display text-[1.25rem]">Invite a customer</h2>
+        <p className="mt-1 text-[0.88rem] font-bold text-ink-soft">
+          Each link works once and expires after it is used.
+        </p>
+      </div>
       <form action={formAction} className="flex flex-wrap items-end gap-3">
         <label className={`${labelClasses} min-w-55 flex-1`}>
           Customer (your note, not shown publicly)
@@ -61,8 +73,11 @@ export function InviteSection({ invites }: { invites: Invite[] }) {
           {invites.map((invite) => (
             <li
               key={invite.token}
-              className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3"
+              className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-[#fbfdfc] px-4 py-3"
             >
+              <span className="inline-flex h-9.5 w-9.5 flex-none items-center justify-center rounded-xl bg-mint text-green-deep">
+                <Link2 size={17} aria-hidden="true" />
+              </span>
               <div className="min-w-0 flex-1">
                 <strong className="block truncate text-[0.95rem]">
                   {invite.customer || 'Unnamed invite'}

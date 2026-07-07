@@ -25,10 +25,12 @@ model SiteSettings {
   updatedAt      DateTime @updatedAt
 }
 
-/// Editable content keyed per section. Text, button labels, link targets,
-/// and image URLs are all stored as entries so the admin UI stays generic.
+/// Editable content keyed per locale and section. Text, button labels, link
+/// targets, and image URLs are all stored as entries so the admin UI stays
+/// generic.
 model ContentEntry {
-  key       String   @id
+  locale    String   @default("en")
+  key       String
   /// "text" | "longtext" | "link" | "image"
   kind      String   @default("text")
   /// Human-readable label shown in the admin UI.
@@ -37,6 +39,8 @@ model ContentEntry {
   section   String
   value     String
   updatedAt DateTime @updatedAt
+
+  @@id([locale, key])
 }
 
 enum ReviewStatus {

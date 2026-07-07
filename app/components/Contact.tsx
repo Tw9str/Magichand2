@@ -1,30 +1,41 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { ArrowUpRight, Clock3, Mail, MapPin, Phone } from 'lucide-react';
-import { buildWhatsAppUrl, getContent, getSettings } from '@/lib/content';
+import {
+  buildWhatsAppUrl,
+  getContent,
+  getSettings,
+  pickContent,
+} from '@/lib/content';
+import type { Locale } from '@/lib/locales';
+import { defaultLocale } from '@/lib/locales';
 import { ContactForm } from './ContactForm';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
-export async function Contact() {
-  const [settings, content] = await Promise.all([getSettings(), getContent()]);
+export async function Contact({ locale = defaultLocale }: { locale?: Locale }) {
+  const [settings, content] = await Promise.all([
+    getSettings(),
+    getContent(locale),
+  ]);
 
   const contactChannels = [
     {
       href: buildWhatsAppUrl(settings),
-      label: 'WhatsApp',
-      value: 'Chat now — fastest response',
+      label: content['contact.whatsappLabel'],
+      value: content['contact.whatsappValue'],
       icon: <WhatsAppIcon size={22} aria-hidden="true" />,
       external: true,
     },
     {
       href: `tel:${settings.phone}`,
-      label: 'Call',
+      label: content['contact.callLabel'],
       value: settings.phoneDisplay,
       icon: <Phone size={20} aria-hidden="true" className="text-green-deep" />,
       external: false,
     },
     {
       href: `mailto:${settings.email}`,
-      label: 'Email',
+      label: content['contact.emailLabel'],
       value: settings.email,
       icon: <Mail size={20} aria-hidden="true" className="text-green-deep" />,
       external: false,
@@ -35,10 +46,15 @@ export async function Contact() {
     <section
       className="contact-bg relative z-1 mx-auto mt-[clamp(76px,11vw,128px)] grid max-w-295 grid-cols-[minmax(300px,0.82fr)_minmax(360px,1fr)] items-start gap-[clamp(28px,5vw,58px)] rounded-t-[38px] p-[clamp(40px,8vw,76px)] text-white max-[960px]:grid-cols-1 max-[640px]:rounded-t-[28px] max-[640px]:px-4.5 max-[640px]:py-8.5"
       id="contact"
+      style={
+        {
+          '--contact-bg-image': `url(${content['contact.backgroundImage']})`,
+        } as CSSProperties
+      }
     >
       <div className="grid gap-5">
         <p className="inline-flex items-center gap-2 text-[0.78rem] font-[950] uppercase text-white/78">
-          Ready when you are
+          {content['contact.badge']}
         </p>
         <h2 className="max-w-140 font-display text-[clamp(2.35rem,4.4vw,3.8rem)] leading-[1.02]">
           {content['contact.heading']}
@@ -93,6 +109,7 @@ export async function Contact() {
         whatsappNumber={settings.whatsappNumber}
         emailAddress={settings.email}
         businessName={settings.businessName}
+        labels={pickContent(content, 'contactForm.')}
       />
     </section>
   );

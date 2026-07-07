@@ -5,15 +5,9 @@ import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Menu, Phone, X } from 'lucide-react';
+import type { Locale } from '@/lib/locales';
+import { localeNativeLabels } from '@/lib/locales';
 import { WhatsAppIcon } from './WhatsAppIcon';
-
-const navLinks = [
-  { href: '#services', label: 'Services' },
-  { href: '#partners', label: 'Clients' },
-  { href: '#reviews', label: 'Reviews' },
-  { href: '#standards', label: 'Standards' },
-  { href: '#contact', label: 'Contact' },
-];
 
 const emptySubscribe = () => () => {};
 
@@ -23,6 +17,11 @@ export type HeaderProps = {
   whatsappUrl: string;
   phone: string;
   phoneDisplay: string;
+  nav: { href: string; label: string }[];
+  whatsappCta: string;
+  callCta: string;
+  locale: Locale;
+  languageLinks: { locale: Locale; href: string }[];
 };
 
 export function Header({
@@ -31,6 +30,11 @@ export function Header({
   whatsappUrl,
   phone,
   phoneDisplay,
+  nav,
+  whatsappCta,
+  callCta,
+  locale,
+  languageLinks,
 }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const mounted = useSyncExternalStore(
@@ -93,7 +97,7 @@ export function Header({
         className="flex items-center gap-[clamp(16px,3vw,34px)] text-[0.94rem] font-extrabold text-[#314743] max-[640px]:hidden"
         aria-label="Primary navigation"
       >
-        {navLinks.map((link) => (
+        {nav.map((link) => (
           <Link
             key={link.href}
             className="transition-colors duration-180 hover:text-green-deep"
@@ -105,6 +109,30 @@ export function Header({
       </nav>
 
       <div className="flex min-w-max items-center gap-2.5 max-[640px]:contents">
+        <div
+          className="flex rounded-full bg-[#f1f6f3] p-1 max-[640px]:hidden"
+          aria-label="Language selector"
+        >
+          {languageLinks.map((link) => {
+            const active = link.locale === locale;
+            return (
+              <Link
+                key={link.locale}
+                className={`inline-flex min-h-10 items-center rounded-full px-3 text-[0.78rem] font-black transition-colors duration-160 ${
+                  active
+                    ? 'bg-white text-green-deep shadow-card'
+                    : 'text-ink-soft hover:text-green-deep'
+                }`}
+                href={link.href}
+                hrefLang={link.locale}
+                aria-current={active ? 'true' : undefined}
+              >
+                {link.locale.toUpperCase()}
+              </Link>
+            );
+          })}
+        </div>
+
         <Link
           className="inline-flex min-h-12 items-center justify-center gap-2.25 whitespace-nowrap rounded-full bg-ink px-4.5 font-black text-white transition duration-180 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(56,189,59,0.26)] max-[640px]:hidden"
           href={whatsappUrl}
@@ -112,7 +140,7 @@ export function Header({
           rel="noopener noreferrer"
         >
           <WhatsAppIcon size={18} aria-hidden="true" />
-          WhatsApp us
+          {whatsappCta}
         </Link>
 
         <Link
@@ -120,7 +148,7 @@ export function Header({
           href={`tel:${phone}`}
         >
           <Phone size={18} aria-hidden="true" className="text-green-deep" />
-          Call us
+          {callCta}
         </Link>
 
         <Link
@@ -198,7 +226,7 @@ export function Header({
                 className="flex flex-col gap-0.5 border-t border-[rgba(18,33,31,0.08)] pt-2.5"
                 aria-label="Mobile navigation"
               >
-                {navLinks.map((link) => (
+                {nav.map((link) => (
                   <Link
                     key={link.href}
                     className="flex min-h-13.5 items-center rounded-2xl px-4 text-[1.12rem] font-extrabold text-[#1d322f] transition-colors duration-160 hover:bg-surface-strong hover:text-green-deep"
@@ -208,6 +236,31 @@ export function Header({
                     {link.label}
                   </Link>
                 ))}
+              </nav>
+
+              <nav
+                className="grid grid-cols-2 gap-2 border-t border-[rgba(18,33,31,0.08)] pt-2.5"
+                aria-label="Language selector"
+              >
+                {languageLinks.map((link) => {
+                  const active = link.locale === locale;
+                  return (
+                    <Link
+                      key={link.locale}
+                      className={`flex min-h-11.5 items-center justify-center rounded-2xl text-[0.92rem] font-extrabold transition-colors duration-160 ${
+                        active
+                          ? 'bg-linear-to-br from-green to-green-deep text-white'
+                          : 'bg-surface-strong text-[#1d322f] hover:text-green-deep'
+                      }`}
+                      href={link.href}
+                      hrefLang={link.locale}
+                      aria-current={active ? 'true' : undefined}
+                      onClick={closeMenu}
+                    >
+                      {localeNativeLabels[link.locale]}
+                    </Link>
+                  );
+                })}
               </nav>
             </div>
           </div>,

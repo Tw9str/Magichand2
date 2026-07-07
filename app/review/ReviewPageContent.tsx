@@ -1,15 +1,9 @@
-import type { Metadata } from 'next';
 import Image from 'next/image';
+import { getContent, getSettings, pickContent } from '@/lib/content';
+import type { Locale } from '@/lib/locales';
+import { defaultLocale } from '@/lib/locales';
 import { prisma } from '@/lib/db';
-import { getSettings } from '@/lib/content';
-import { ReviewForm } from '../ReviewForm';
-
-export const dynamic = 'force-dynamic';
-
-export const metadata: Metadata = {
-  title: 'Leave a review | Magic Hand',
-  robots: { index: false, follow: false },
-};
+import { ReviewForm } from './ReviewForm';
 
 async function getInvite(token: string) {
   try {
@@ -19,15 +13,17 @@ async function getInvite(token: string) {
   }
 }
 
-export default async function ReviewPage({
-  params,
+export async function ReviewPageContent({
+  token,
+  locale = defaultLocale,
 }: {
-  params: Promise<{ token: string }>;
+  token: string;
+  locale?: Locale;
 }) {
-  const { token } = await params;
-  const [invite, settings] = await Promise.all([
+  const [invite, settings, content] = await Promise.all([
     getInvite(token),
     getSettings(),
+    getContent(locale),
   ]);
   const valid = Boolean(invite && !invite.usedAt);
 
@@ -49,23 +45,27 @@ export default async function ReviewPage({
         {valid ? (
           <>
             <h1 className="font-display text-[1.6rem] leading-[1.1]">
-              How did we do?
+              {content['reviewForm.heading']}
             </h1>
             <p className="mt-2 mb-6 text-[0.95rem] font-bold leading-[1.6] text-ink-soft">
-              Thanks for choosing {settings.businessName}. Your feedback takes a
-              minute and helps us a lot.
+              {content['reviewForm.subheading'].replaceAll(
+                '{business}',
+                settings.businessName,
+              )}
             </p>
-            <ReviewForm token={token} />
+            <ReviewForm
+              token={token}
+              locale={locale}
+              labels={pickContent(content, 'reviewForm.')}
+            />
           </>
         ) : (
           <>
             <h1 className="font-display text-[1.6rem] leading-[1.1]">
-              This link is no longer active
+              {content['reviewForm.invalidHeading']}
             </h1>
             <p className="mt-2 text-[0.95rem] font-bold leading-[1.6] text-ink-soft">
-              It may have already been used. If you&apos;d still like to share
-              feedback, message us on WhatsApp — we&apos;d love to hear from
-              you.
+              {content['reviewForm.invalidText']}
             </p>
           </>
         )}

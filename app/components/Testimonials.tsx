@@ -1,5 +1,7 @@
 import { Quote, Star } from 'lucide-react';
-import { getPublishedReviews } from '@/lib/content';
+import { getContent, getPublishedReviews } from '@/lib/content';
+import type { Locale } from '@/lib/locales';
+import { defaultLocale } from '@/lib/locales';
 
 const avatarStyles = [
   'bg-linear-to-br from-green to-green-deep',
@@ -16,8 +18,15 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-export async function Testimonials() {
-  const testimonials = await getPublishedReviews();
+export async function Testimonials({
+  locale = defaultLocale,
+}: {
+  locale?: Locale;
+}) {
+  const [testimonials, content] = await Promise.all([
+    getPublishedReviews(),
+    getContent(locale),
+  ]);
 
   return (
     <section
@@ -26,10 +35,10 @@ export async function Testimonials() {
     >
       <div className="mb-8.5 grid grid-cols-[0.85fr_1fr] items-end gap-6 max-[960px]:grid-cols-1">
         <p className="inline-flex items-center gap-2 text-[0.78rem] font-[950] uppercase text-green-deep">
-          Client feedback
+          {content['reviews.badge']}
         </p>
         <h2 className="font-display text-[clamp(2.35rem,5vw,4.7rem)] leading-[0.98]">
-          Clean spaces, clear communication, and teams people trust.
+          {content['reviews.heading']}
         </h2>
       </div>
 

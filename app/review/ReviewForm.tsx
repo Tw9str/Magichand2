@@ -1,7 +1,8 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { Star } from 'lucide-react';
+import type { Locale } from '@/lib/locales';
+import { StarPicker } from '../components/StarPicker';
 import { submitReview } from './actions';
 
 const inputClasses =
@@ -9,50 +10,17 @@ const inputClasses =
 
 const labelClasses = 'grid gap-1.5 text-[0.84rem] font-black text-[#25433e]';
 
-function StarPicker({
-  rating,
-  onChange,
+export function ReviewForm({
+  token,
+  locale,
+  labels,
 }: {
-  rating: number;
-  onChange: (value: number) => void;
+  token: string;
+  locale: Locale;
+  /** All `reviewForm.*` content entries. */
+  labels: Record<string, string>;
 }) {
-  const [hovered, setHovered] = useState(0);
-  const active = hovered || rating;
-
-  return (
-    <div
-      className="flex items-center gap-1"
-      role="radiogroup"
-      aria-label="Star rating"
-    >
-      {[1, 2, 3, 4, 5].map((value) => (
-        <button
-          key={value}
-          type="button"
-          role="radio"
-          aria-checked={rating === value}
-          aria-label={`${value} star${value > 1 ? 's' : ''}`}
-          onClick={() => onChange(value)}
-          onMouseEnter={() => setHovered(value)}
-          onMouseLeave={() => setHovered(0)}
-          className="cursor-pointer border-0 bg-transparent p-1"
-        >
-          <Star
-            size={30}
-            aria-hidden="true"
-            className={
-              value <= active
-                ? 'fill-amber-400 text-amber-400'
-                : 'fill-[#dde7e2] text-[#dde7e2]'
-            }
-          />
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function ReviewForm({ token }: { token: string }) {
+  const t = (key: string) => labels[`reviewForm.${key}`] ?? '';
   const [state, formAction, pending] = useActionState(submitReview, null);
   const [rating, setRating] = useState(0);
 
@@ -70,15 +38,16 @@ export function ReviewForm({ token }: { token: string }) {
   return (
     <form action={formAction} className="grid gap-4">
       <input type="hidden" name="token" value={token} />
+      <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="rating" value={rating} />
 
       <div className={labelClasses}>
-        Your rating
+        {t('ratingLabel')}
         <StarPicker rating={rating} onChange={setRating} />
       </div>
 
       <label className={labelClasses}>
-        Your name
+        {t('nameLabel')}
         <input
           required
           type="text"
@@ -89,22 +58,22 @@ export function ReviewForm({ token }: { token: string }) {
       </label>
 
       <label className={labelClasses}>
-        Company or context (optional)
+        {t('roleLabel')}
         <input
           type="text"
           name="role"
-          placeholder="e.g. Office manager, Oakline Offices"
+          placeholder={t('rolePlaceholder')}
           className={inputClasses}
         />
       </label>
 
       <label className={labelClasses}>
-        Your review
+        {t('quoteLabel')}
         <textarea
           required
           name="quote"
           rows={4}
-          placeholder="What was the service like?"
+          placeholder={t('quotePlaceholder')}
           className={`${inputClasses} resize-y`}
         />
       </label>
@@ -123,11 +92,11 @@ export function ReviewForm({ token }: { token: string }) {
         disabled={pending || rating === 0}
         className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full border-0 bg-linear-to-br from-green to-green-deep px-6 font-[950] text-white transition duration-180 hover:-translate-y-0.5 disabled:cursor-default disabled:opacity-60 disabled:hover:translate-y-0"
       >
-        {pending ? 'Sending…' : 'Submit review'}
+        {pending ? 'Sending…' : t('submitButton')}
       </button>
       {rating === 0 && (
         <small className="text-center font-bold text-ink-soft">
-          Pick a star rating to enable submit
+          {t('ratingHint')}
         </small>
       )}
     </form>

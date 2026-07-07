@@ -1,49 +1,80 @@
 'use client';
 
+import { useActionState, useState } from 'react';
+import { StarPicker } from '@/app/components/StarPicker';
 import { addManualReview } from '../../actions';
-import { ActionForm, inputClasses, labelClasses } from '../../form-controls';
+import {
+  StatusMessage,
+  SubmitButton,
+  cardClasses,
+  inputClasses,
+  labelClasses,
+} from '../../form-controls';
 
+/** Mirrors the public /review form UI, submitting straight to PUBLISHED. */
 export function ManualReviewForm() {
+  const [state, formAction, pending] = useActionState(addManualReview, null);
+  const [rating, setRating] = useState(0);
+
   return (
-    <ActionForm
-      action={addManualReview}
-      submitLabel="Add review"
-      className="grid gap-4 rounded-3xl border border-white/90 bg-white/92 p-6 shadow-card"
-    >
-      <div className="grid grid-cols-2 gap-3 max-[640px]:grid-cols-1">
-        <label className={labelClasses}>
-          Name
-          <input required type="text" name="name" className={inputClasses} />
-        </label>
-        <label className={labelClasses}>
-          Role / context (optional)
-          <input
-            type="text"
-            name="role"
-            placeholder="e.g. Residential client"
-            className={inputClasses}
-          />
-        </label>
-      </div>
-      <label className={labelClasses}>
+    <form action={formAction} className={`${cardClasses} grid gap-4`}>
+      <input type="hidden" name="rating" value={rating} />
+
+      <div className={labelClasses}>
         Rating
-        <select name="rating" defaultValue="5" className={inputClasses}>
-          {[5, 4, 3, 2, 1].map((value) => (
-            <option key={value} value={value}>
-              {value} star{value > 1 ? 's' : ''}
-            </option>
-          ))}
-        </select>
-      </label>
+        <StarPicker rating={rating} onChange={setRating} />
+      </div>
+
       <label className={labelClasses}>
-        Review text
+        Name
+        <input
+          required
+          type="text"
+          name="name"
+          autoComplete="off"
+          className={inputClasses}
+        />
+      </label>
+
+      <label className={labelClasses}>
+        Company or context (optional)
+        <input
+          type="text"
+          name="role"
+          placeholder="e.g. Office manager, Oakline Offices"
+          className={inputClasses}
+        />
+      </label>
+
+      <label className={labelClasses}>
+        Review
         <textarea
           required
           name="quote"
-          rows={3}
+          rows={4}
+          placeholder="What was the service like?"
           className={`${inputClasses} resize-y`}
         />
       </label>
-    </ActionForm>
+
+      <StatusMessage state={state} />
+
+      <div className="grid gap-2">
+        <div>
+          <SubmitButton
+            pending={pending}
+            pendingLabel="Adding…"
+            disabled={rating === 0}
+          >
+            Add review
+          </SubmitButton>
+        </div>
+        {rating === 0 && (
+          <small className="font-bold text-ink-soft">
+            Pick a star rating to enable submit
+          </small>
+        )}
+      </div>
+    </form>
   );
 }

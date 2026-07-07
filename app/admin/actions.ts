@@ -11,6 +11,7 @@ import {
 } from '@/lib/auth';
 import { contentDefinitions } from '@/lib/content';
 import { prisma } from '@/lib/db';
+import { localeLabels, locales, rootLocalePath, toLocale } from '@/lib/locales';
 
 export type ActionState = { ok: boolean; message: string } | null;
 
@@ -53,15 +54,20 @@ const settingsSchema = z.object({
   serviceArea: z.string().trim().min(1, 'Service area is required'),
 });
 
+const partialSettingsSchema = settingsSchema.partial();
+
 export async function saveSettings(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
   await requireAdmin();
 
-  const parsed = settingsSchema.safeParse(
-    Object.fromEntries(formData.entries()),
+  // Settings are edited one group (tab) at a time, so only validate and
+  // persist the fields present in this submission.
+  const provided = Object.fromEntries(
+    [...formData.entries()].filter(([key]) => key in settingsSchema.shape),
   );
+  const parsed = partialSettingsSchema.safeParse(provided);
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0].message };
   }
@@ -83,6 +89,7 @@ export async function saveContent(
   formData: FormData,
 ): Promise<ActionState> {
   await requireAdmin();
+  const locale = toLocale(formData.get('locale'));
 
   const updates = contentDefinitions.flatMap((definition) => {
     const value = formData.get(definition.key);
@@ -95,8 +102,9 @@ export async function saveContent(
     }
     return [
       prisma.contentEntry.upsert({
-        where: { key: definition.key },
+        where: { locale_key: { locale, key: definition.key } },
         create: {
+          locale,
           key: definition.key,
           kind: definition.kind,
           label: definition.label,
@@ -109,8 +117,12 @@ export async function saveContent(
   });
 
   await prisma.$transaction(updates);
-  revalidatePath('/');
-  return { ok: true, message: 'Content saved.' };
+  for (const currentLocale of locales) {
+    revalidatePath(rootLocalePath(currentLocale));
+    revalidatePath(rootLocalePath(currentLocale, '/terms'));
+    revalidatePath(rootLocalePath(currentLocale, '/privacy'));
+  }
+  return { ok: true, message: `${localeLabels[locale]} content saved.` };
 }
 
 // --- Reviews ---------------------------------------------------------------
@@ -124,7 +136,7 @@ export async function createInvite(
   const customer = String(formData.get('customer') ?? '').trim();
   await prisma.reviewInvite.create({ data: { customer } });
 
-  revalidatePath('/admin/reviews');
+  revalidatePath('/admin/reviews', 'layout');
   return { ok: true, message: 'Invite link created.' };
 }
 
@@ -132,8 +144,10 @@ export async function deleteInvite(formData: FormData) {
   await requireAdmin();
 
   const token = String(formData.get('token') ?? '');
-  await prisma.reviewInvite.delete({ where: { token } });
-  revalidatePath('/admin/reviews');
+  // deleteMany so a repeat submission (double-click, stale tab) is a no-op
+  // instead of a crash when the record is already gone.
+  await prisma.reviewInvite.deleteMany({ where: { token } });
+  revalidatePath('/admin/reviews', 'layout');
 }
 
 const statusSchema = z.enum(['PENDING', 'PUBLISHED', 'REJECTED']);
@@ -144,20 +158,20 @@ export async function setReviewStatus(formData: FormData) {
   const id = String(formData.get('id') ?? '');
   const status = statusSchema.parse(formData.get('status'));
 
-  await prisma.review.update({ where: { id }, data: { status } });
+  await prisma.review.updateMany({ where: { id }, data: { status } });
 
   revalidatePath('/');
-  revalidatePath('/admin/reviews');
+  revalidatePath('/admin/reviews', 'layout');
 }
 
 export async function deleteReview(formData: FormData) {
   await requireAdmin();
 
   const id = String(formData.get('id') ?? '');
-  await prisma.review.delete({ where: { id } });
+  await prisma.review.deleteMany({ where: { id } });
 
   revalidatePath('/');
-  revalidatePath('/admin/reviews');
+  revalidatePath('/admin/reviews', 'layout');
 }
 
 const manualReviewSchema = z.object({
@@ -185,6 +199,6 @@ export async function addManualReview(
   });
 
   revalidatePath('/');
-  revalidatePath('/admin/reviews');
+  revalidatePath('/admin/reviews', 'layout');
   return { ok: true, message: 'Review added and published.' };
 }
