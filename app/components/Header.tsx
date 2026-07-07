@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Menu, Phone, X } from 'lucide-react';
+import { Languages, Menu, Phone, X } from 'lucide-react';
 import type { Locale } from '@/lib/locales';
 import { localeNativeLabels } from '@/lib/locales';
 import { WhatsAppIcon } from './WhatsAppIcon';
@@ -68,8 +68,12 @@ export function Header({
     setOpen(false);
   }
 
+  const alternateLanguageLink = languageLinks.find(
+    (link) => link.locale !== locale,
+  );
+
   return (
-    <header className="relative z-20 mx-auto flex max-w-295 items-center justify-between gap-6 rounded-[30px] border border-white/80 bg-white/78 py-3 pr-3.5 pl-4 shadow-header backdrop-blur-[22px] max-[960px]:rounded-3xl max-[640px]:grid max-[640px]:grid-cols-[minmax(0,1fr)_auto_auto_auto] max-[640px]:gap-3 max-[640px]:p-2.5">
+    <header className="relative z-20 mx-auto flex max-w-295 items-center justify-between gap-6 rounded-[30px] border border-white/80 bg-white/78 py-3 pr-3.5 pl-4 shadow-header backdrop-blur-[22px] max-[1240px]:flex-wrap max-[1240px]:gap-y-3 max-[960px]:rounded-3xl max-[640px]:grid max-[640px]:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] max-[640px]:gap-2 max-[640px]:p-2.5">
       <Link
         className="flex min-w-max items-center gap-2.75 max-[640px]:min-w-0"
         href="#home"
@@ -94,7 +98,7 @@ export function Header({
       </Link>
 
       <nav
-        className="flex items-center gap-[clamp(16px,3vw,34px)] text-[0.94rem] font-extrabold text-[#314743] max-[640px]:hidden"
+        className="flex items-center gap-[clamp(16px,3vw,34px)] text-[0.94rem] font-extrabold text-[#314743] max-[1240px]:order-3 max-[1240px]:w-full max-[1240px]:justify-center max-[1240px]:gap-[clamp(14px,3vw,26px)] max-[1240px]:border-t max-[1240px]:border-[rgba(18,33,31,0.08)] max-[1240px]:pt-3 max-[1240px]:text-[0.9rem] max-[640px]:hidden"
         aria-label="Primary navigation"
       >
         {nav.map((link) => (
@@ -134,7 +138,7 @@ export function Header({
         </div>
 
         <Link
-          className="inline-flex min-h-12 items-center justify-center gap-2.25 whitespace-nowrap rounded-full bg-ink px-4.5 font-black text-white transition duration-180 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(56,189,59,0.26)] max-[640px]:hidden"
+          className="inline-flex min-h-12 items-center justify-center gap-2.25 whitespace-nowrap rounded-full bg-ink px-4.5 font-black text-white transition duration-180 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(56,189,59,0.26)] max-[1240px]:hidden"
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -144,7 +148,7 @@ export function Header({
         </Link>
 
         <Link
-          className="inline-flex min-h-12 items-center justify-center gap-2.25 whitespace-nowrap rounded-full bg-[#f1f6f3] px-4.5 font-black text-[#16302c] transition duration-180 hover:-translate-y-0.5 hover:bg-[#e3efe9] max-[640px]:hidden"
+          className="inline-flex min-h-12 items-center justify-center gap-2.25 whitespace-nowrap rounded-full bg-[#f1f6f3] px-4.5 font-black text-[#16302c] transition duration-180 hover:-translate-y-0.5 hover:bg-[#e3efe9] max-[1240px]:hidden"
           href={`tel:${phone}`}
         >
           <Phone size={18} aria-hidden="true" className="text-green-deep" />
@@ -152,7 +156,7 @@ export function Header({
         </Link>
 
         <Link
-          className="hidden h-11.5 w-11.5 items-center justify-center rounded-[14px] bg-[#f1f6f3] transition-transform duration-180 active:scale-94 max-[640px]:inline-flex"
+          className="hidden h-11.5 w-11.5 items-center justify-center rounded-[14px] bg-[#f1f6f3] transition-transform duration-180 active:scale-94 max-[1240px]:inline-flex"
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -162,24 +166,36 @@ export function Header({
         </Link>
 
         <Link
-          className="hidden h-11.5 w-11.5 items-center justify-center rounded-[14px] bg-[#f1f6f3] text-green-deep transition-transform duration-180 active:scale-94 max-[640px]:inline-flex"
+          className="hidden h-11.5 w-11.5 items-center justify-center rounded-[14px] bg-[#f1f6f3] text-green-deep transition-transform duration-180 active:scale-94 max-[1240px]:inline-flex"
           href={`tel:${phone}`}
           aria-label={`Call us at ${phoneDisplay}`}
         >
           <Phone size={20} aria-hidden="true" />
         </Link>
-      </div>
 
-      <button
-        type="button"
-        className="menu-toggle"
-        aria-label="Open navigation menu"
-        aria-expanded={open}
-        aria-controls="mobile-drawer"
-        onClick={() => setOpen(true)}
-      >
-        <Menu size={22} aria-hidden="true" />
-      </button>
+        {alternateLanguageLink && (
+          <Link
+            className="hidden h-11.5 min-w-11.5 items-center justify-center gap-1.5 rounded-[14px] bg-white px-2.5 text-[0.76rem] font-black text-green-deep shadow-card transition-transform duration-180 active:scale-94 max-[640px]:inline-flex"
+            href={alternateLanguageLink.href}
+            hrefLang={alternateLanguageLink.locale}
+            aria-label={`Switch language to ${localeNativeLabels[alternateLanguageLink.locale]}`}
+          >
+            <Languages size={15} aria-hidden="true" />
+            {alternateLanguageLink.locale.toUpperCase()}
+          </Link>
+        )}
+
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-label="Open navigation menu"
+          aria-expanded={open}
+          aria-controls="mobile-drawer"
+          onClick={() => setOpen(true)}
+        >
+          <Menu size={22} aria-hidden="true" />
+        </button>
+      </div>
 
       {mounted &&
         createPortal(
@@ -238,8 +254,34 @@ export function Header({
                 ))}
               </nav>
 
+              <div className="grid grid-cols-2 gap-2 border-t border-[rgba(18,33,31,0.08)] pt-2.5">
+                <Link
+                  className="flex min-h-12.5 items-center justify-center gap-2 rounded-2xl bg-ink px-3 text-[0.92rem] font-black text-white transition-transform duration-180 active:scale-96"
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={closeMenu}
+                >
+                  <WhatsAppIcon size={18} aria-hidden="true" />
+                  {whatsappCta}
+                </Link>
+
+                <Link
+                  className="flex min-h-12.5 items-center justify-center gap-2 rounded-2xl bg-[#f1f6f3] px-3 text-[0.92rem] font-black text-[#16302c] transition-transform duration-180 active:scale-96"
+                  href={`tel:${phone}`}
+                  onClick={closeMenu}
+                >
+                  <Phone
+                    size={18}
+                    aria-hidden="true"
+                    className="text-green-deep"
+                  />
+                  {callCta}
+                </Link>
+              </div>
+
               <nav
-                className="grid grid-cols-2 gap-2 border-t border-[rgba(18,33,31,0.08)] pt-2.5"
+                className="grid grid-cols-2 gap-1 rounded-[20px] bg-[#f1f6f3] p-1"
                 aria-label="Language selector"
               >
                 {languageLinks.map((link) => {
@@ -249,12 +291,12 @@ export function Header({
                       key={link.locale}
                       className={`flex min-h-11.5 items-center justify-center rounded-2xl text-[0.92rem] font-extrabold transition-colors duration-160 ${
                         active
-                          ? 'bg-linear-to-br from-green to-green-deep text-white'
+                          ? 'bg-white text-green-deep shadow-card'
                           : 'bg-surface-strong text-[#1d322f] hover:text-green-deep'
                       }`}
                       href={link.href}
                       hrefLang={link.locale}
-                      aria-current={active ? 'true' : undefined}
+                      aria-current={active ? 'page' : undefined}
                       onClick={closeMenu}
                     >
                       {localeNativeLabels[link.locale]}
