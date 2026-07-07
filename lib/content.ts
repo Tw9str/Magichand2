@@ -94,9 +94,9 @@ export const contentDefinitions: ContentDefinition[] = [
     'header.whatsappCta',
     'text',
     'WhatsApp button label',
-    'WhatsApp us',
+    'WhatsApp',
   ),
-  define('Header', 'header.callCta', 'text', 'Call button label', 'Call us'),
+  define('Header', 'header.callCta', 'text', 'Call button label', 'Call'),
 
   // --- Footer ---------------------------------------------------------------
   define('Footer', 'footer.terms', 'text', 'Terms link label', 'Terms'),
@@ -908,8 +908,8 @@ const dutchContent: ContentMap = {
   'header.navReviews': 'Beoordelingen',
   'header.navStandards': 'Standaarden',
   'header.navContact': 'Contact',
-  'header.whatsappCta': 'WhatsApp ons',
-  'header.callCta': 'Bel ons',
+  'header.whatsappCta': 'WhatsApp',
+  'header.callCta': 'Bel',
 
   // Footer
   'footer.terms': 'Voorwaarden',
